@@ -3206,7 +3206,7 @@ autoPlanIfReady();
 .masterySkill.maxed .masteryStepper b{color:#f2cf84}
 .masterySkill.maxed .masteryStepper button:disabled{opacity:.42;border-color:#8b6b2e;color:#d8b85d}
 .masterySkillName{min-width:0;color:#eef3f5;font-size:15px;font-weight:900;line-height:1.25;text-align:left}
-.masterySkillEffect{font-size:12px;color:#8fa3ac;margin-top:3px;line-height:1.25;white-space:normal;overflow:visible}
+.masterySkillEffect{font-size:12px;color:#8fa3ac;margin-top:3px;line-height:1.25;white-space:normal;overflow:visible;font-weight:400}
 .masterySkillEffect strong{color:#f2cf84;font-weight:900}
 .masteryStepper{display:flex;align-items:center;gap:3px;flex:0 0 auto}
 .masteryStepper button{width:32px;height:34px;border:1px solid #3a5360;border-radius:7px;background:#122833;color:#eef3f5;font-size:18px;font-weight:900;line-height:1}
@@ -3248,10 +3248,11 @@ autoPlanIfReady();
 .masterySkillEffect{min-height:3.75em;box-sizing:border-box}
 .masteryStepper{min-height:34px;align-self:end}
 @media(max-width:560px){
-  .masteryRow{height:154px;min-height:154px}
+  /* 手機版縮短技能列高度，說明仍保留約 3.5 行的固定空間。 */
+  .masteryRow{height:146px;min-height:146px}
   .masterySkill{grid-template-rows:minmax(0,1fr) 34px;gap:4px}
   .masterySkillName{min-height:2.5em}
-  .masterySkillEffect{min-height:5em}
+  .masterySkillEffect{min-height:3.5em}
   .masteryStepper{min-height:34px}
 }
 
