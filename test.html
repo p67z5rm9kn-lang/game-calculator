@@ -990,7 +990,7 @@ details.helpDetails:not(.helpStaticSection)[open]>.commonTableRow .commonMetric:
     <label class="masteryBranchOption combat"><input type="radio" name="masteryMainBranch" value="combat"><span>⚔️ 戰鬥</span></label>
   </div>
   <div class="masterySummary">
-    <div><span>總專精點數</span><input id="masteryTotal" type="number" min="0" step="1" value="0" inputmode="numeric"></div>
+    <div><span>總專精點數</span><div class="masteryTotalControl"><button type="button" id="masteryTotalMinus" aria-label="減少總專精點數">−</button><input id="masteryTotal" type="number" min="0" step="1" value="0" inputmode="numeric"><button type="button" id="masteryTotalPlus" aria-label="增加總專精點數">＋</button></div></div>
     <div><span>已使用</span><b id="masteryUsed">0 點</b></div>
   </div>
   <div class="masteryPlanBar">
@@ -1520,9 +1520,10 @@ function scheduleHelpKillDayRefresh(){
  },30000);
 }
 
-function switchPage(id){document.getElementById('scorePage').style.display=id==='scorePage'?'block':'none';document.getElementById('helpPage').style.display=id==='helpPage'?'block':'none';document.getElementById('radarPage').style.display=id==='radarPage'?'block':'none';document.getElementById('masteryPage').style.display=id==='masteryPage'?'block':'none';document.querySelectorAll('.mainPageTab').forEach(b=>{const active=b.dataset.page===id;b.classList.toggle('active',active);b.setAttribute('aria-selected',active?'true':'false');});renderSharedRoleSwitchers();if(id==='helpPage')helpRender();if(id==='masteryPage'&&typeof masteryRender==='function')masteryRender();setTimeout(()=>{if(!document.getElementById('guideOverlay').classList.contains('show'))guideOpen(id==='helpPage'?'help':id==='radarPage'?'radar':id==='masteryPage'?'mastery':'score');},80);}
+const LAST_PAGE_KEY='lastz_last_main_page_v1';
+function switchPage(id){const validPages=['scorePage','helpPage','radarPage','masteryPage'];if(!validPages.includes(id))id='scorePage';try{localStorage.setItem(LAST_PAGE_KEY,id);}catch(e){}document.getElementById('scorePage').style.display=id==='scorePage'?'block':'none';document.getElementById('helpPage').style.display=id==='helpPage'?'block':'none';document.getElementById('radarPage').style.display=id==='radarPage'?'block':'none';document.getElementById('masteryPage').style.display=id==='masteryPage'?'block':'none';document.querySelectorAll('.mainPageTab').forEach(b=>{const active=b.dataset.page===id;b.classList.toggle('active',active);b.setAttribute('aria-selected',active?'true':'false');});renderSharedRoleSwitchers();if(id==='helpPage')helpRender();if(id==='masteryPage'&&typeof masteryRender==='function')masteryRender();setTimeout(()=>{if(!document.getElementById('guideOverlay').classList.contains('show'))guideOpen(id==='helpPage'?'help':id==='radarPage'?'radar':id==='masteryPage'?'mastery':'score');},80);}
 
-document.querySelectorAll('.mainPageTab').forEach(b=>b.addEventListener('click',()=>switchPage(b.dataset.page)));switchPage('scorePage');
+document.querySelectorAll('.mainPageTab').forEach(b=>b.addEventListener('click',()=>switchPage(b.dataset.page)));let initialPage='scorePage';try{const savedPage=localStorage.getItem(LAST_PAGE_KEY);if(['scorePage','helpPage','radarPage','masteryPage'].includes(savedPage))initialPage=savedPage;}catch(e){}switchPage(initialPage);
 
 document.querySelectorAll('[data-step]').forEach(b=>b.addEventListener('click',()=>{helpDB.clicks=clampHelpClicks(helpDB.clicks+(+b.dataset.step));helpRender();helpSave();}));
 document.getElementById('helpClicks').addEventListener('input',e=>{helpDB.clicks=clampHelpClicks(e.target.value);e.target.value=helpDB.clicks;helpSyncAll();});
@@ -3182,7 +3183,7 @@ autoPlanIfReady();
 .masterySummary>div{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:8px;min-width:0}
 .masterySummary span{font-size:var(--ui-label);line-height:var(--ui-line);font-weight:900;color:#aebfc6;text-align:left}
 .masterySummary b{font-size:var(--ui-number);color:#f2d47e;text-align:center}
-.masterySummary input{width:100%;height:40px;box-sizing:border-box;border:1px solid var(--ui-control-border);border-radius:var(--ui-control-radius);background:var(--ui-control-bg);color:var(--ui-control-text);font-size:var(--ui-input);font-weight:900;text-align:center;padding:0 10px}
+.masterySummary input{width:100%;min-width:0;height:40px;box-sizing:border-box;border:1px solid var(--ui-control-border);border-radius:var(--ui-control-radius);background:var(--ui-control-bg);color:var(--ui-control-text);font-size:var(--ui-input);font-weight:900;text-align:center;padding:0 4px}.masteryTotalControl{display:grid;grid-template-columns:1fr 3fr 1fr;gap:4px;min-width:0}.masteryTotalControl button{height:40px;min-width:0;border:1px solid #3a5360;border-radius:9px;background:#122833;color:#eef3f5;font-size:22px;font-weight:900;line-height:1;cursor:pointer}.masteryTotalControl button:disabled{opacity:.4;cursor:default}.masteryTotalControl button:hover:not(:disabled){border-color:#d0a44b}
 .masteryPlanBar{display:grid;grid-template-columns:78px minmax(0,1fr) 104px;gap:7px;align-items:center;padding:0 0 8px}
 .masteryPlanLabel{font-size:var(--ui-label);line-height:var(--ui-line);font-weight:900;color:#aebfc6;white-space:nowrap}
 .masteryPlanBar select,.masteryPlanBar button,.masteryPlanSub button{height:40px;border:1px solid #3a5360;border-radius:9px;background:#122833;color:#eef3f5;font-weight:900;white-space:nowrap}
@@ -3244,15 +3245,15 @@ autoPlanIfReady();
   flex-direction:column;
   justify-content:flex-start;
 }
-.masterySkillName{min-height:2.5em}
-.masterySkillEffect{min-height:3.75em;box-sizing:border-box}
+.masterySkillName{min-height:1.25em}
+.masterySkillEffect{margin-top:2px;min-height:3.75em;box-sizing:border-box}
 .masteryStepper{min-height:34px;align-self:end}
 @media(max-width:560px){
   /* 手機版縮短技能列高度，說明仍保留約 3.5 行的固定空間。 */
   .masteryRow{height:146px;min-height:146px}
   .masterySkill{grid-template-rows:minmax(0,1fr) 34px;gap:4px}
-  .masterySkillName{min-height:2.5em}
-  .masterySkillEffect{min-height:3.5em}
+  .masterySkillName{min-height:1.25em}
+  .masterySkillEffect{margin-top:2px;min-height:3.5em}
   .masteryStepper{min-height:34px}
 }
 
@@ -3349,12 +3350,16 @@ function renderBranch(branch){currentBranch=branch;const rows=levels.map((lv,i)=
 function renderPlans(){const sel=document.getElementById('masteryPlanSelect');if(!sel)return;if(!state.plans.length){sel.innerHTML='<option value="">尚無方案</option>';return}sel.innerHTML=(state.activePlan<0?'<option value="">目前配置（未選方案）</option>':'')+state.plans.map((p,i)=>`<option value="${i}">${escapeHtml(p.name)}</option>`).join('');if(state.activePlan>=0)sel.value=String(state.activePlan);else sel.value='';}
 function escapeHtml(x){return String(x).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));}
 function renderStatus(){const main=state.mainBranch;const sub=main==='support'?'combat':'support';const allowance=maxOther(sub);const subSpent=branchPoints(sub);const mainSpent=branchPoints(main);const subAvailable=Math.min(allowance,Math.max(0,state.total-mainSpent));const subLv=highestUnlockedLevel(sub,subAvailable);const support=document.getElementById('masterySupportStatus'),combat=document.getElementById('masteryCombatStatus');support.textContent=main==='support'?`主修 · ${branchPoints('support')} 點`:`副修 ${subSpent}/${subAvailable} 點 · 可解鎖至 LV${subLv}`;combat.textContent=main==='combat'?`主修 · ${branchPoints('combat')} 點`:`副修 ${subSpent}/${subAvailable} 點 · 可解鎖至 LV${subLv}`;support.classList.toggle('masterySubStatus',main!=='support');combat.classList.toggle('masterySubStatus',main!=='combat');const sc=document.getElementById('masterySupportCard'),cc=document.getElementById('masteryCombatCard');sc.classList.toggle('masterySubtree',main!=='support');cc.classList.toggle('masterySubtree',main!=='combat');const sr=document.getElementById('masterySupportRows'),cr=document.getElementById('masteryCombatRows');sr.parentElement?.classList.toggle('masterySubtreeRows',main!=='support');cr.parentElement?.classList.toggle('masterySubtreeRows',main!=='combat');}
-function masteryRender(){state=load();document.getElementById('masteryTotal').value=state.total;document.getElementById('masteryUsed').textContent=used()+' 點';document.querySelectorAll('input[name="masteryMainBranch"]').forEach(x=>x.checked=x.value===state.mainBranch);renderPlans();renderBranch(state.mainBranch);renderBranch(state.mainBranch==='support'?'combat':'support');const supportCard=document.getElementById('masterySupportCard'),combatCard=document.getElementById('masteryCombatCard');const first=state.mainBranch==='support'?supportCard:combatCard;const second=state.mainBranch==='support'?combatCard:supportCard;first.parentNode.insertBefore(first,second);renderStatus();}
+function masteryRender(){state=load();document.getElementById('masteryTotal').value=state.total;document.getElementById('masteryUsed').textContent=used()+' 點';document.getElementById('masteryTotalMinus').disabled=state.total<=0;document.getElementById('masteryTotalPlus').disabled=state.total>=999999;document.querySelectorAll('input[name="masteryMainBranch"]').forEach(x=>x.checked=x.value===state.mainBranch);renderPlans();renderBranch(state.mainBranch);renderBranch(state.mainBranch==='support'?'combat':'support');const supportCard=document.getElementById('masterySupportCard'),combatCard=document.getElementById('masteryCombatCard');const first=state.mainBranch==='support'?supportCard:combatCard;const second=state.mainBranch==='support'?combatCard:supportCard;first.parentNode.insertBefore(first,second);renderStatus();}
 function change(i,side,delta,branch){if(delta>0){const check=canAdd(branch,i,side);if(!check.ok){alert(check.msg||'目前無法增加此專精。');return}}else{const check=canSubstract(branch,i,side);if(!check.ok){alert(check.msg||'目前無法降低此專精。');return}}const k=key(i,side),v=Number(state.alloc[branch][k]||0)+delta;if(v<=0)delete state.alloc[branch][k];else state.alloc[branch][k]=Math.min(MAXLV[branch][i][side==='l'?0:1],v);save();masteryRender();}
 function snapshot(){return {mainBranch:state.mainBranch,alloc:JSON.parse(JSON.stringify(state.alloc))}}
 function applyPlan(p){if(!p)return;state.mainBranch=p.mainBranch;state.alloc=JSON.parse(JSON.stringify(p.alloc||{support:{},combat:{}}));save();masteryRender();}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-mastery-action]');if(a){change(Number(a.dataset.i),a.dataset.side,a.dataset.masteryAction==='plus'?1:-1,a.dataset.branch);}});
-document.getElementById('masteryTotal')?.addEventListener('input',e=>{state.total=Math.max(0,Math.floor(Number(e.target.value)||0));save();masteryRender()});
+function updateMasteryTotal(next){state.total=Math.max(0,Math.floor(Number(next)||0));save();document.getElementById('masteryUsed').textContent=used()+' 點';renderBranch('support');renderBranch('combat');renderStatus();const minus=document.getElementById('masteryTotalMinus'),plus=document.getElementById('masteryTotalPlus');if(minus)minus.disabled=state.total<=0;if(plus)plus.disabled=state.total>=999999;}
+const masteryTotalInput=document.getElementById('masteryTotal');
+masteryTotalInput?.addEventListener('input',e=>updateMasteryTotal(e.target.value));
+document.getElementById('masteryTotalMinus')?.addEventListener('click',()=>{updateMasteryTotal(state.total-1);masteryTotalInput.value=state.total;});
+document.getElementById('masteryTotalPlus')?.addEventListener('click',()=>{updateMasteryTotal(state.total+1);masteryTotalInput.value=state.total;});
 document.querySelectorAll('input[name="masteryMainBranch"]').forEach(x=>x.addEventListener('change',e=>{const next=e.target.value;const currentMain=state.mainBranch;const currentMainSpent=branchPoints(currentMain);if(currentMainSpent>0){alert('目前主修已投入 '+currentMainSpent+' 點，請先清空後再切換主修方向。');document.querySelectorAll('input[name="masteryMainBranch"]').forEach(r=>r.checked=r.value===state.mainBranch);return}const other=next==='support'?'combat':'support';const allowance=(Number(state.alloc[next][key(10,'l')])||0)*5;if(branchPoints(other)>allowance){alert('目前副修已投入 '+branchPoints(other)+' 點，請先調整副修後再切換主修方向。');document.querySelectorAll('input[name="masteryMainBranch"]').forEach(r=>r.checked=r.value===state.mainBranch);return}state.mainBranch=next;save();masteryRender()}));
 document.getElementById('masteryPlanSelect')?.addEventListener('change',()=>{const i=Number(document.getElementById('masteryPlanSelect').value);if(!Number.isInteger(i)||!state.plans[i])return;state.activePlan=i;applyPlan(state.plans[i]);});
 document.getElementById('masteryPlanSave')?.addEventListener('click',()=>{const n=prompt('請輸入方案名稱','新方案');if(!n||!n.trim())return;const fresh={name:n.trim(),mainBranch:state.mainBranch,alloc:{support:{},combat:{}}};state.plans.push(fresh);state.activePlan=state.plans.length-1;state.alloc={support:{},combat:{}};save();masteryRender();});
