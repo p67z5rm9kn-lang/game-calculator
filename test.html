@@ -3230,7 +3230,7 @@ autoPlanIfReady();
 .masterySkill.maxed .masteryStepper b{color:#f2cf84}
 .masterySkill.maxed .masteryStepper button:disabled{opacity:.42;border-color:#8b6b2e;color:#d8b85d}
 .masterySkillName{min-width:0;color:#eef3f5;font-size:15px;font-weight:900;line-height:1.25;text-align:left}
-.masterySeasonTag{display:inline-block;vertical-align:middle;margin-left:5px;padding:1px 5px;border:1px solid #a98237;border-radius:5px;background:rgba(125,90,34,.22);color:#f2d47e;font-size:10px;line-height:1.35;font-weight:900;white-space:nowrap}
+.masterySeasonTag{display:inline-block;vertical-align:middle;margin-right:5px;padding:1px 5px;border:1px solid #a98237;border-radius:5px;background:rgba(125,90,34,.22);color:#f2d47e;font-size:10px;line-height:1.35;font-weight:900;white-space:nowrap}
 .masterySkillEffect{font-size:12px;color:#8fa3ac;margin-top:3px;line-height:1.25;white-space:normal;overflow:visible;font-weight:400}
 .masterySkillEffect strong{color:#f2cf84;font-weight:900}
 .masteryStepper{display:flex;align-items:center;gap:3px;flex:0 0 auto}
@@ -3297,7 +3297,7 @@ const effects={
  [['免費建設',['20/30/40/50/60 分鐘']],['攻城經驗',['攻城拆除城市或敵方總部耐久時，賽季專精經驗 +10/15/20/25/30%']]],
  [['協助建造加速',['選擇盟友，雙方建造加速 +10/15%，持續1小時，冷卻24小時，不可疊加']],['野怪賽季資源增產',['+3%','+6%','+9%','+12%','+15%']]],
  [['幫助時間',['聯盟幫助時間 +30/60/90/120/150 秒']],['野怪重傷轉輕傷',['攻擊賽季野怪時，重傷轉為輕傷 +10/20/30/40/50%']]],
- [['友情護盾',['選擇盟友，持續1小時，冷卻72小時，不可疊加']],['生產型賽季建築抗性',['生產型賽季建築每級額外+1點抗性']]],
+ [['友情護盾',['選擇盟友，持續1小時，冷卻72小時，不可疊加']],['生產型賽季建築抗性',['生產型賽季建築每級額外 +1/+2/+3/+4/+5 點抗性']]],
  [['組隊急行',['加入集結或勝利後返回時，行軍速度 +10/20/30/40/50%']],['賽季建造加速',['賽季建築建造速度 +10/15/20/25/30%']]],
  [['寶庫大師',['放置寶庫供聯盟成員掠奪；持續30分鐘、最多100次；每人每日2次；掠奪時部隊負重暫時 +30/60/90/120/150%']],null],
  [['免費科研',['免費研究時間 +20/30/40/50/60 分鐘']],['聯盟貢獻加倍',['捐獻科技／幫助盟友時，聯盟個人貢獻 +100%']]],
@@ -3362,13 +3362,13 @@ function masteryLevelDisplay(effect,max,val){
  if(!list.length)return '';
  if(list.length>1){return list.map((x,i)=>i===val-1&&val>0?`<strong>${x}</strong>`:x).join(' / ');}
  const text=list[0]||'';
- const re=/(-?\d+(?:\.5)?%?)(?:\/(-?\d+(?:\.5)?%?)){1,}/;
+ const re=/(\+?-?\d+(?:\.5)?%?)(?:\/(\+?-?\d+(?:\.5)?%?)){1,}/;
  const m=text.match(re);
  if(!m)return text;
  const parts=m[0].split('/').slice(0,max);
  return text.replace(m[0],parts.map((x,i)=>i===val-1&&val>0?`<strong>${x}</strong>`:x).join(' / '));
 }
-function renderSkill(branch,i,side){const d=effects[branch][i][side==='l'?0:1];if(!d)return '';const val=Number(state.alloc[branch]?.[key(i,side)]||0);const max=MAXLV[branch][i][side==='l'?0:1];const add=canAdd(branch,i,side);const other=branch!==state.mainBranch;const allowance=other?maxOther(branch):Infinity;const branchLocked=other&&branchPoints(branch)>=allowance&&val===0;const mainPointsLocked=branch===state.mainBranch&&used()>=state.total&&val===0;const levelLocked=levels[i]>state.total&&val===0;const prereq=unlockInfo(branch,i);const locked=levelLocked||mainPointsLocked||branchLocked||(!prereq.ok&&val===0);const effect=d[1];let lockMsg='';if(levelLocked)lockMsg='需達 '+levels[i]+' 點才能學習';else if(mainPointsLocked)lockMsg='主修點數已用完';else if(branchLocked)lockMsg='副修點數已用完';else if(!prereq.ok)lockMsg='尚需 '+prereq.need+' 點前置專精';const effectHtml=locked&&val===0?'🔒 '+lockMsg:masteryLevelDisplay(effect,max,val);const maxed=val>=max;const isSeasonSkill=branch==='support'&&side==='r'&&[0,2,3,4,11].includes(i);const seasonTag=isSeasonSkill?'<span class="masterySeasonTag">賽季</span>':'';return `<div class="masterySkill ${locked?'locked ':''}${maxed?'maxed':''}"><div><div class="masterySkillName">${d[0]}${seasonTag}</div><div class="masterySkillEffect">${effectHtml}</div></div><div class="masteryStepper"><button type="button" data-mastery-action="minus" data-branch="${branch}" data-i="${i}" data-side="${side}">−</button><b>${val}/${max}</b><button type="button" data-mastery-action="plus" data-branch="${branch}" data-i="${i}" data-side="${side}" ${add.ok?'':'disabled'}>＋</button></div></div>`}
+function renderSkill(branch,i,side){const d=effects[branch][i][side==='l'?0:1];if(!d)return '';const val=Number(state.alloc[branch]?.[key(i,side)]||0);const max=MAXLV[branch][i][side==='l'?0:1];const add=canAdd(branch,i,side);const other=branch!==state.mainBranch;const allowance=other?maxOther(branch):Infinity;const branchLocked=other&&branchPoints(branch)>=allowance&&val===0;const mainPointsLocked=branch===state.mainBranch&&used()>=state.total&&val===0;const levelLocked=levels[i]>state.total&&val===0;const prereq=unlockInfo(branch,i);const locked=levelLocked||mainPointsLocked||branchLocked||(!prereq.ok&&val===0);const effect=d[1];let lockMsg='';if(levelLocked)lockMsg='需達 '+levels[i]+' 點才能學習';else if(mainPointsLocked)lockMsg='主修點數已用完';else if(branchLocked)lockMsg='副修點數已用完';else if(!prereq.ok)lockMsg='尚需 '+prereq.need+' 點前置專精';const effectHtml=locked&&val===0?'🔒 '+lockMsg:masteryLevelDisplay(effect,max,val);const maxed=val>=max;const isSeasonSkill=branch==='support'&&side==='r'&&[0,2,3,4,11].includes(i);const seasonTag=isSeasonSkill?'<span class="masterySeasonTag">賽季</span>':'';return `<div class="masterySkill ${locked?'locked ':''}${maxed?'maxed':''}"><div><div class="masterySkillName">${seasonTag}${d[0]}</div><div class="masterySkillEffect">${effectHtml}</div></div><div class="masteryStepper"><button type="button" data-mastery-action="minus" data-branch="${branch}" data-i="${i}" data-side="${side}">−</button><b>${val}/${max}</b><button type="button" data-mastery-action="plus" data-branch="${branch}" data-i="${i}" data-side="${side}" ${add.ok?'':'disabled'}>＋</button></div></div>`}
 
 function renderBranch(branch){currentBranch=branch;const rows=levels.map((lv,i)=>{let l=renderSkill(branch,i,'l'),r=renderSkill(branch,i,'r');if(l&&!r)l=l.replace('masterySkill ','masterySkill single ');return `<div class="masteryRow"><div class="masteryLv">${lv}</div>${l||''}${r||''}</div>`}).join('');document.getElementById(branch==='support'?'masterySupportRows':'masteryCombatRows').innerHTML=rows;}
 function renderPlans(){const sel=document.getElementById('masteryPlanSelect');if(!sel)return;if(!state.plans.length){sel.innerHTML='<option value="">尚無方案</option>';return}sel.innerHTML=(state.activePlan<0?'<option value="">目前配置（未選方案）</option>':'')+state.plans.map((p,i)=>`<option value="${i}">${escapeHtml(p.name)}</option>`).join('');if(state.activePlan>=0)sel.value=String(state.activePlan);else sel.value='';}
