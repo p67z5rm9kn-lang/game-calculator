@@ -3230,6 +3230,7 @@ autoPlanIfReady();
 .masterySkill.maxed .masteryStepper b{color:#f2cf84}
 .masterySkill.maxed .masteryStepper button:disabled{opacity:.42;border-color:#8b6b2e;color:#d8b85d}
 .masterySkillName{min-width:0;color:#eef3f5;font-size:15px;font-weight:900;line-height:1.25;text-align:left}
+.masterySeasonTag{display:inline-block;vertical-align:middle;margin-left:5px;padding:1px 5px;border:1px solid #a98237;border-radius:5px;background:rgba(125,90,34,.22);color:#f2d47e;font-size:10px;line-height:1.35;font-weight:900;white-space:nowrap}
 .masterySkillEffect{font-size:12px;color:#8fa3ac;margin-top:3px;line-height:1.25;white-space:normal;overflow:visible;font-weight:400}
 .masterySkillEffect strong{color:#f2cf84;font-weight:900}
 .masteryStepper{display:flex;align-items:center;gap:3px;flex:0 0 auto}
@@ -3292,9 +3293,9 @@ const MAXLV={support:[[5,5],[5,5],[2,5],[5,5],[1,5],[5,5],[5,0],[5,1],[2,5],[5,5
 const levels=[1,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90];
 const effects={
  support:[
- [['賽季建築經驗',['+10%','+15%','+20%','+25%','+30%']],['生產型資源增產',['+3%','+6%','+9%','+12%','+15%']]],
+ [['賽季建築經驗',['+10%','+15%','+20%','+25%','+30%']],['賽季建築資源增產',['+3%','+6%','+9%','+12%','+15%']]],
  [['免費建設',['20/30/40/50/60 分鐘']],['攻城經驗',['攻城拆除城市或敵方總部耐久時，賽季專精經驗 +10/15/20/25/30%']]],
- [['協助建造加速',['選擇盟友，雙方建造加速 +10/15%，持續1小時，冷卻24小時，不可疊加']],['狩獵型資源增產',['獲得狩獵型賽季資源時，可額外獲得3/6/9/12/15%']]],
+ [['協助建造加速',['選擇盟友，雙方建造加速 +10/15%，持續1小時，冷卻24小時，不可疊加']],['野怪賽季資源增產',['+3%','+6%','+9%','+12%','+15%']]],
  [['幫助時間',['聯盟幫助時間 +30/60/90/120/150 秒']],['野怪重傷轉輕傷',['攻擊賽季野怪時，重傷轉為輕傷 +10/20/30/40/50%']]],
  [['友情護盾',['選擇盟友，持續1小時，冷卻72小時，不可疊加']],['生產型賽季建築抗性',['生產型賽季建築每級額外+1點抗性']]],
  [['組隊急行',['加入集結或勝利後返回時，行軍速度 +10/20/30/40/50%']],['賽季建造加速',['賽季建築建造速度 +10/15/20/25/30%']]],
@@ -3334,7 +3335,7 @@ const effects={
  [['捲土重來',['戶外戰鬥失敗後，2秒重整；所有未陣亡士兵恢復生命並重新投入戰鬥；冷卻150分鐘']],null]
  ]
 };
-const names={support:['賽季建築經驗','生產型資源增產','免費建設','攻城經驗','協助建造加速','狩獵型資源增產','幫助時間','野怪重傷轉輕傷','友情護盾','生產型賽季建築抗性','組隊急行','賽季建造加速','寶庫大師','免費科研','聯盟貢獻加倍','協助科研加速','幫助次數','建築資源減免','科研資源減免','強化學習','野怪額外資源','野怪額外專精','立即建造','建造速度','協助醫院擴容','高效採集','破壞地雷','探索資源','探索英雄經驗','立即研發','研發速度','雙倍懸賞','特權商店上限','軍備達人'],combat:['立即生產士兵','集結增傷','軍事中心擴容','訓練加速','總統府行軍','集結減少致死','偽裝','爭霸增傷','燃燒總部增加致死','狂熱增傷','部隊攻城強化','額外攻擊賽季建築','急速出擊','立即返回','治療加速','榮耀增傷','敗戰加速回程','部隊守城強化','額外防禦賽季建築','強化學習','充能遷城','戰後輕傷復原','峽谷增傷','貨車掠奪增傷','野外部隊強化','額外傷害賽季建築','衝鋒戰旗','專屬貨運','醫院擴容','喪屍攻城增傷','聯盟對決增傷','攻城減少致死','訓練減耗','捲土重來']};
+const names={support:['賽季建築經驗','賽季建築資源增產','免費建設','攻城經驗','協助建造加速','野怪賽季資源增產','幫助時間','野怪重傷轉輕傷','友情護盾','生產型賽季建築抗性','組隊急行','賽季建造加速','寶庫大師','免費科研','聯盟貢獻加倍','協助科研加速','幫助次數','建築資源減免','科研資源減免','強化學習','野怪額外資源','野怪額外專精','立即建造','建造速度','協助醫院擴容','高效採集','破壞地雷','探索資源','探索英雄經驗','立即研發','研發速度','雙倍懸賞','特權商店上限','軍備達人'],combat:['立即生產士兵','集結增傷','軍事中心擴容','訓練加速','總統府行軍','集結減少致死','偽裝','爭霸增傷','燃燒總部增加致死','狂熱增傷','部隊攻城強化','額外攻擊賽季建築','急速出擊','立即返回','治療加速','榮耀增傷','敗戰加速回程','部隊守城強化','額外防禦賽季建築','強化學習','充能遷城','戰後輕傷復原','峽谷增傷','貨車掠奪增傷','野外部隊強化','額外傷害賽季建築','衝鋒戰旗','專屬貨運','醫院擴容','喪屍攻城增傷','聯盟對決增傷','攻城減少致死','訓練減耗','捲土重來']};
 const LEGACY_LEVELS=[1,5,10,15,20,25,30,35,40,45,50,55,60,65,70,75,80,85,90];
 function blankState(){return {total:0,mainBranch:'support',alloc:{support:{},combat:{}},plans:[],activePlan:-1};}
 function roleId(){return (typeof db!=='undefined'&&db?.active)||'default';}
@@ -3367,7 +3368,7 @@ function masteryLevelDisplay(effect,max,val){
  const parts=m[0].split('/').slice(0,max);
  return text.replace(m[0],parts.map((x,i)=>i===val-1&&val>0?`<strong>${x}</strong>`:x).join(' / '));
 }
-function renderSkill(branch,i,side){const d=effects[branch][i][side==='l'?0:1];if(!d)return '';const val=Number(state.alloc[branch]?.[key(i,side)]||0);const max=MAXLV[branch][i][side==='l'?0:1];const add=canAdd(branch,i,side);const other=branch!==state.mainBranch;const allowance=other?maxOther(branch):Infinity;const branchLocked=other&&branchPoints(branch)>=allowance&&val===0;const mainPointsLocked=branch===state.mainBranch&&used()>=state.total&&val===0;const levelLocked=levels[i]>state.total&&val===0;const prereq=unlockInfo(branch,i);const locked=levelLocked||mainPointsLocked||branchLocked||(!prereq.ok&&val===0);const effect=d[1];let lockMsg='';if(levelLocked)lockMsg='需達 '+levels[i]+' 點才能學習';else if(mainPointsLocked)lockMsg='主修點數已用完';else if(branchLocked)lockMsg='副修點數已用完';else if(!prereq.ok)lockMsg='尚需 '+prereq.need+' 點前置專精';const effectHtml=locked&&val===0?'🔒 '+lockMsg:masteryLevelDisplay(effect,max,val);const maxed=val>=max;return `<div class="masterySkill ${locked?'locked ':''}${maxed?'maxed':''}"><div><div class="masterySkillName">${d[0]}</div><div class="masterySkillEffect">${effectHtml}</div></div><div class="masteryStepper"><button type="button" data-mastery-action="minus" data-branch="${branch}" data-i="${i}" data-side="${side}">−</button><b>${val}/${max}</b><button type="button" data-mastery-action="plus" data-branch="${branch}" data-i="${i}" data-side="${side}" ${add.ok?'':'disabled'}>＋</button></div></div>`}
+function renderSkill(branch,i,side){const d=effects[branch][i][side==='l'?0:1];if(!d)return '';const val=Number(state.alloc[branch]?.[key(i,side)]||0);const max=MAXLV[branch][i][side==='l'?0:1];const add=canAdd(branch,i,side);const other=branch!==state.mainBranch;const allowance=other?maxOther(branch):Infinity;const branchLocked=other&&branchPoints(branch)>=allowance&&val===0;const mainPointsLocked=branch===state.mainBranch&&used()>=state.total&&val===0;const levelLocked=levels[i]>state.total&&val===0;const prereq=unlockInfo(branch,i);const locked=levelLocked||mainPointsLocked||branchLocked||(!prereq.ok&&val===0);const effect=d[1];let lockMsg='';if(levelLocked)lockMsg='需達 '+levels[i]+' 點才能學習';else if(mainPointsLocked)lockMsg='主修點數已用完';else if(branchLocked)lockMsg='副修點數已用完';else if(!prereq.ok)lockMsg='尚需 '+prereq.need+' 點前置專精';const effectHtml=locked&&val===0?'🔒 '+lockMsg:masteryLevelDisplay(effect,max,val);const maxed=val>=max;const isSeasonSkill=branch==='support'&&side==='r'&&[0,2,3,4,11].includes(i);const seasonTag=isSeasonSkill?'<span class="masterySeasonTag">賽季</span>':'';return `<div class="masterySkill ${locked?'locked ':''}${maxed?'maxed':''}"><div><div class="masterySkillName">${d[0]}${seasonTag}</div><div class="masterySkillEffect">${effectHtml}</div></div><div class="masteryStepper"><button type="button" data-mastery-action="minus" data-branch="${branch}" data-i="${i}" data-side="${side}">−</button><b>${val}/${max}</b><button type="button" data-mastery-action="plus" data-branch="${branch}" data-i="${i}" data-side="${side}" ${add.ok?'':'disabled'}>＋</button></div></div>`}
 
 function renderBranch(branch){currentBranch=branch;const rows=levels.map((lv,i)=>{let l=renderSkill(branch,i,'l'),r=renderSkill(branch,i,'r');if(l&&!r)l=l.replace('masterySkill ','masterySkill single ');return `<div class="masteryRow"><div class="masteryLv">${lv}</div>${l||''}${r||''}</div>`}).join('');document.getElementById(branch==='support'?'masterySupportRows':'masteryCombatRows').innerHTML=rows;}
 function renderPlans(){const sel=document.getElementById('masteryPlanSelect');if(!sel)return;if(!state.plans.length){sel.innerHTML='<option value="">尚無方案</option>';return}sel.innerHTML=(state.activePlan<0?'<option value="">目前配置（未選方案）</option>':'')+state.plans.map((p,i)=>`<option value="${i}">${escapeHtml(p.name)}</option>`).join('');if(state.activePlan>=0)sel.value=String(state.activePlan);else sel.value='';}
